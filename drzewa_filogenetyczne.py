@@ -39,6 +39,74 @@ def wczytywanie():
         print("Nie podano ani -t, ani -f.")
 
 
+def parser(napis,indeks):
+    if len(napis) == 0:
+        raise ValueError("Podano puste drzewo")
+
+    if indeks >= len(napis) or indeks < 0:
+        raise IndexError("Podano niepoprawny indeks")
+
+    if napis[indeks] not in "(),;":
+        etykieta = ""
+
+        while indeks<len(napis) and napis[indeks] not in "(),;":
+            etykieta+= napis[indeks]
+            indeks+=1
+
+        liść = Wezel(etykieta,None)
+        return liść, indeks
+
+    if napis[indeks] == "(":
+        dzieci = []
+        indeks += 1
+        if (indeks >= len(napis)):
+            raise ValueError("Drzewo nie może kończyć się znakiem '('")
+
+        if(napis[indeks] in "),;"):
+            raise ValueError("Drzewo nie jest poprawnie zapisane")
+
+        while indeks<len(napis) and napis[indeks] != ")":
+            if napis[indeks] == ",":
+                indeks += 1
+
+                if(indeks>=len(napis)):
+                    raise ValueError("Drzewo nie może kończyć się przecinkiem")
+
+                if(napis[indeks] in ",);"):
+
+                    raise ValueError("Drzewo nie jest poprawnie zapisane")
+            else:
+                węzeł, indeks = parser(napis, indeks)
+                dzieci.append(węzeł)
+
+        if indeks >= len(napis):
+            raise ValueError("Drzewo nie jest poprawnie zapisane")
+
+        węzeł = Wezel(None,dzieci)
+        return węzeł, indeks + 1
+
+
+class Wezel:
+
+    def __init__(self,etykieta,dzieci):
+        self.etykieta = etykieta
+        self.dzieci = dzieci
+
+
+
+def parsuj_drzewo(napis):
+    drzewo, indeks = parser(napis, 0)
+
+    if indeks != len(napis)-1:
+        raise ValueError("Drzewo nie jest poprawnie zapisane")
+
+    if(napis[indeks] != ";"):
+        raise ValueError("Drzewo nie jest poprawnie zapisane")
+    return drzewo
+
+
+
+
 if __name__ == "__main__":
     wczytane_drzewo = wczytywanie()
     print(wczytane_drzewo)
