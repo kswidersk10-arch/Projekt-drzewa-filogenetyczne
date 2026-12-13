@@ -42,12 +42,24 @@ def wczytywanie():
 
 
 def parser(napis,indeks):
+    """
+    Rekurencyjnie parsuje fragment drzewa zapisanego w formacie Newick
+
+    Args:
+        napis (str): Tekst zawierający drzewo
+        indeks (int): Indeks znaku, od którego zaczyna się parsowanie
+
+    Returns:
+        Krotka zawierająca utworzony obiekt klasy Wezel oraz indeks kolejnego znaku.
+
+    """
     if len(napis) == 0:
         raise ValueError("Podano puste drzewo")
 
     if indeks >= len(napis) or indeks < 0:
         raise IndexError("Podano niepoprawny indeks")
 
+    #Tworzenie obiektu liścia
     if napis[indeks] not in "(),;":
         etykieta = ""
 
@@ -58,6 +70,7 @@ def parser(napis,indeks):
         liść = Wezel(etykieta,None)
         return liść, indeks
 
+    #Parsowanie węzła wewnętrznego i jego potomków
     if napis[indeks] == "(":
         dzieci = []
         indeks += 1
@@ -89,11 +102,21 @@ def parser(napis,indeks):
 
         węzeł = Wezel(None,dzieci)
         return węzeł, indeks + 1
+
+    #Sprawdzenie poprawności zapisu drzewa
     if (napis[indeks] in ",;)"):
         raise ValueError("Drzewo nie jest poprawnie zapisane")
 
 
 class Wezel:
+    """
+    Węzeł drzewa filogenetycznego
+
+    Atrybuty:
+        etykieta (str): Etykieta liścia, dla węzłów wewnętrznych: None
+        dzieci (list): Lista potomków węzła, dla liści: None
+
+    """
 
     def __init__(self,etykieta,dzieci):
         self.etykieta = etykieta
@@ -101,6 +124,16 @@ class Wezel:
 
 
 def parsuj_drzewo(napis):
+    """
+    Parsuje całe drzewo za pomocą własnego parsera.
+
+    Args:
+        napis (str): Tekst zawierający drzewo
+
+    Returns:
+        Korzeń drzewa w postaci obiektu klasy Wezel.
+
+    """
     drzewo, indeks = parser(napis, 0)
 
     if indeks != len(napis)-1:
@@ -112,12 +145,34 @@ def parsuj_drzewo(napis):
 
 
 def parsuj_biopython(napis):
+    """
+    Parsowanie drzewa w formacie Newick przy użyciu biblioteki Biopython
+
+    Args:
+        napis (str): Tekst zawierający drzewo
+
+    Returns:
+        Obiekt reprezentujący sparsowane drzewo.
+
+    """
     #Phylo.read przyjmuje plik z drzewem, więc użyłam StringIO, aby nie tworzyć nowego pliku
     drzewo = Phylo.read(StringIO(napis), "newick")
     return drzewo
 
 
 def konwertuj(węzeł):
+    """
+    Konwertuje drzewo z reprezentacji Biopython na własną reprezentację wykorzystującą
+    klasę Biopython.
+
+    Args:
+        węzeł (Clade): Węzeł drzewa Biopython.
+
+    Returns:
+        Węzeł drzewa w postaci obiektu klasy Wezel.
+
+
+    """
     #Zamiana węzła Biopython na obiekt klasy Wezel
     if węzeł.name is not None:
         liść = Wezel(węzeł.name,None)
