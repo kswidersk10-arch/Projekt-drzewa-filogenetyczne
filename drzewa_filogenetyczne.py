@@ -1,5 +1,7 @@
 import argparse
 from pathlib import Path
+from Bio import Phylo
+from io import StringIO
 
 def wczytywanie():
     parser = argparse.ArgumentParser()
@@ -19,7 +21,7 @@ def wczytywanie():
         parser.error("Podaj albo -t, albo -f, nie oba naraz.")
 
     if args.t is None and args.f is None:
-        parser.error("Nie podano flagii do wczytania danych użyj -t lub -f")
+        parser.error("Nie podano flagi do wczytania danych użyj -t lub -f")
 
     if args.t is not None:
         tree_str = args.t.strip()
@@ -93,7 +95,6 @@ class Wezel:
         self.dzieci = dzieci
 
 
-
 def parsuj_drzewo(napis):
     drzewo, indeks = parser(napis, 0)
 
@@ -105,8 +106,41 @@ def parsuj_drzewo(napis):
     return drzewo
 
 
+def parsuj_biopython(napis):
+    #Phylo.read przyjmuje plik z drzewem, więc użyłam StringIO, aby nie tworzyć nowego pliku
+    drzewo = Phylo.read(StringIO(napis), "newick")
+    return drzewo
+
+
+def konwertuj(węzeł):
+    #Zamiana węzła Biopython na obiekt klasy Wezel
+    if węzeł.name is not None:
+        liść = Wezel(węzeł.name,None)
+        return liść
+
+    else:
+        dzieci = []
+        for dziecko in węzeł.clades:
+            dzieci.append(konwertuj(dziecko))
+        Węzeł = Wezel(None,dzieci)
+        return Węzeł
+
+
+
+
+
 
 
 if __name__ == "__main__":
     wczytane_drzewo = wczytywanie()
     print(wczytane_drzewo)
+    drzewo = parsuj_biopython(wczytane_drzewo)
+    wynik = konwertuj(drzewo.root)
+    print(wynik.dzieci)
+    print(wynik.dzieci[0].dzieci)
+    print(wynik.etykieta)
+
+    for dziecko in wynik.dzieci:
+        print(dziecko.etykieta)
+    for dziecko in wynik.dzieci[0].dzieci:
+        print(dziecko.etykieta)
