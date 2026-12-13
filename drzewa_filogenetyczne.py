@@ -84,8 +84,13 @@ def parser(napis,indeks):
         if indeks >= len(napis):
             raise ValueError("Drzewo nie jest poprawnie zapisane")
 
+        if(napis[indeks] in ",;"):
+            raise ValueError("Drzewo nie jest poprawnie zapisane")
+
         węzeł = Wezel(None,dzieci)
         return węzeł, indeks + 1
+    if (napis[indeks] in ",;)"):
+        raise ValueError("Drzewo nie jest poprawnie zapisane")
 
 
 class Wezel:
