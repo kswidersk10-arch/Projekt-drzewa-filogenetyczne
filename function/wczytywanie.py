@@ -22,24 +22,25 @@ def wczytaj_zrodlo(args: argparse.Namespace):
         raise RuntimeError(f"Plik '{args.f}' jest pusty.")
 
     """Sprawdza poprawność ścieżki wyjściowej oraz rozszerzenie .html."""
-    sciezka = args.output
-    if not str(sciezka).strip():
-        raise ValueError("Ścieżka pliku wyjściowego nie może być pusta.")
+    if args.output is not None:
+        sciezka = args.output
+        if not str(sciezka).strip():
+            raise ValueError("Ścieżka pliku wyjściowego nie może być pusta.")
 
-    if sciezka.exists() and sciezka.is_dir():
-        raise IsADirectoryError(
-            f"Ścieżka '{sciezka}' wskazuje na katalog, a nie na plik."
-        )
+        if sciezka.exists() and sciezka.is_dir():
+            raise IsADirectoryError(
+                f"Ścieżka '{sciezka}' wskazuje na katalog, a nie na plik."
+            )
 
-    if sciezka.suffix.lower() != ".html":
-        raise ValueError(
-            f"Plik wyjściowy '{sciezka}' musi mieć rozszerzenie .html."
-        )
+        if sciezka.suffix.lower() != ".html":
+            raise ValueError(
+                f"Plik wyjściowy '{sciezka}' musi mieć rozszerzenie .html."
+            )
 
-    if sciezka.parent.exists() and not sciezka.parent.is_dir():
-        raise NotADirectoryError(
-            f"Ścieżka nadrzędna '{sciezka.parent}' nie jest katalogiem."
-        )
+        if sciezka.parent.exists() and not sciezka.parent.is_dir():
+            raise NotADirectoryError(
+                f"Ścieżka nadrzędna '{sciezka.parent}' nie jest katalogiem."
+            )
 
 
 

@@ -55,3 +55,27 @@ def test_wczytuwanie_gdy_f_jest_katalogiem_rzuca_runtime_error(monkeypatch, tmp_
 
     with pytest.raises(RuntimeError, match="Nie udało się odczytać pliku"):
         wczytywanie()
+
+def test_zapis_do_pliku_z_niepoprawnym_rozszerzeniem_rzuca_value_error(monkeypatch, tmp_path: Path):
+    wejscie = tmp_path / "drzewo.txt"
+    wejscie.write_text("((A,B),C);", encoding="utf-8")
+    zle_wyjscie = tmp_path / "wynik.txt"
+
+    monkeypatch.setattr("sys.argv", ["prog.py", "-f", str(wejscie), "-output", str(zle_wyjscie)])
+
+    with pytest.raises(ValueError, match=r"\.html"):
+        wczytywanie()
+
+
+def test_zapis_gdy_output_jest_katalogiem_rzuca_is_a_directory_error(monkeypatch, tmp_path: Path):
+    wejscie = tmp_path / "drzewo.txt"
+    wejscie.write_text("((A,B),C);", encoding="utf-8")
+    katalog_wyjsciowy = tmp_path / "katalog.html"
+    katalog_wyjsciowy.mkdir()
+
+    monkeypatch.setattr("sys.argv", ["prog.py", "-f", str(wejscie), "-output", str(katalog_wyjsciowy)])
+
+    with pytest.raises(IsADirectoryError):
+        wczytywanie()
+
+
