@@ -12,9 +12,12 @@ def wspolrzedneX_lisci(drzewo):
         """
 
     liscie = []
+
+    #Sprawdzenie, czy węzeł jest liściem
     if drzewo.etykieta is not None:
         liscie.append(drzewo.etykieta)
     else:
+        #Rekurencyjne wyszukiwanie liści w poddrzewach
         for dziecko in drzewo.dzieci:
             liscie.extend(wspolrzedneX_lisci(dziecko))
 
@@ -24,7 +27,7 @@ def wspolrzedneX_lisci(drzewo):
 def wspolrzednaX_wezla(wezel, liscie):
     """
         Wyznacza współrzędną X węzła. Dla liścia jest to jego indeks na liście liści,
-        a dla węzła wewnętrznego średnia współrzędnych jego dzieci.
+        a dla węzła wewnętrznego średnia arytmetyczna współrzędnych jego dzieci.
 
         Args:
             wezel: Węzeł, którego współrzędna jest wyznaczana.
@@ -38,9 +41,12 @@ def wspolrzednaX_wezla(wezel, liscie):
         return liscie.index(wezel.etykieta)
     else:
         wspolrzedneX_dzieci = []
+
+        #Wyznaczanie współrzędnych X dzieci węzła
         for dziecko in wezel.dzieci:
             wspolrzedneX_dzieci.append(wspolrzednaX_wezla(dziecko,liscie))
 
+        #Współrzędna X węzła wewnętrznego jest średnią współrzędnych jego dzieci
         suma = 0
         for i in wspolrzedneX_dzieci:
             suma+=i
@@ -64,6 +70,8 @@ def wspolrzednaY_wezla(wezel):
 
     else:
         wspolrzedneY_dzieci = []
+
+        # Wyznaczanie współrzędnych Y dzieci węzła
         for dziecko in wezel.dzieci:
             wspolrzedneY_dzieci.append(wspolrzednaY_wezla(dziecko))
 
@@ -83,11 +91,15 @@ def wspolrzedne_wezlow(drzewo,punkty, wspolrzednex_liści):
             Węzły wewnętrzne mają etykietę None.
         """
 
+    #Dodawanie współrzędnych liścia do listy punktów
     if(drzewo.etykieta is not None):
         punkty.append((wspolrzednaX_wezla(drzewo,wspolrzednex_liści),wspolrzednaY_wezla(drzewo),drzewo.etykieta))
 
     else:
+        #Dodawanie współrzędnych węzła wewnętrznego
         punkty.append((wspolrzednaX_wezla(drzewo, wspolrzednex_liści), wspolrzednaY_wezla(drzewo), None))
+
+        #Rekurencyjne przechodzenie przez dzieci węzła
         for wezel in drzewo.dzieci:
             wspolrzedne_wezlow(wezel,punkty,wspolrzednex_liści)
 
@@ -109,8 +121,12 @@ def wspolrzedne_linii(wezel, liscie, x, y):
 
     if wezel.etykieta is None:
         for dziecko in wezel.dzieci:
+
+            #Dodawanie współrzędnych początku i końca odcinka
             x.extend([wspolrzednaX_wezla(wezel,liscie),wspolrzednaX_wezla(dziecko,liscie),None])
             y.extend([wspolrzednaY_wezla(wezel),wspolrzednaY_wezla(dziecko),None])
+
+            #Rekurencyjne wyznaczanie kolejnych odcinków w poddrzewach
             if dziecko.etykieta is None:
                 wspolrzedne_linii(dziecko,liscie,x,y)
     return x,y
@@ -128,14 +144,12 @@ def rysuj_drzewo_do_pliku(drzewo, output):
             None.
         """
 
+    #Wyznaczanie współrzędnych wszystkich węzłów
     liscie = wspolrzedneX_lisci(drzewo)
     punkty = []
-
     wynik = wspolrzedne_wezlow(drzewo, punkty, liscie)
 
-    x_linie= []
-    y_linie= []
-
+    #Wyznaczenie etykiet oraz współrzędnych liści
     x_punkty = []
     y_punkty = []
     etykiety = []
@@ -146,26 +160,34 @@ def rysuj_drzewo_do_pliku(drzewo, output):
             y_punkty.append(i[1])
             etykiety.append(i[2])
 
+    #Wyznaczenie współrzędnych linii łączących węzły
+    x_linie = []
+    y_linie = []
+
     wspolrzedne_linii(drzewo, liscie, x_linie, y_linie)
 
+    #Tworzenie figury i ustawianie jej wyglądu
     fig = go.Figure()
 
     fig.update_layout(
         showlegend=False,
         plot_bgcolor="rgba(0,0,0,0)",
 
+        #Usunięcie osi układu współrzędnych oraz siatki
         xaxis=dict(visible=False, showgrid=False),
-
         yaxis=dict(visible=False, showgrid=False),
 
+        #Ustawienie marginesu
         margin=dict(l=40, r=40, t=40, b=40))
 
+    #Dodawanie gałęzi do wykresu
     fig.add_trace(go.Scatter(
         line=dict(width=3, color="darkslategray"),
         x = x_linie,
         y = y_linie,
         mode="lines",))
 
+    #Dodawanie etykiet liści do wykresu
     fig.add_trace(go.Scatter(
         marker=dict(size=10, color = "darkslategray"),
         x = x_punkty,
@@ -175,4 +197,5 @@ def rysuj_drzewo_do_pliku(drzewo, output):
         textposition="bottom center",
         textfont = dict(size=30)))
 
+    #Zapisywanie drzewa do pliku html
     fig.write_html(output)
