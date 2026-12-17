@@ -1,5 +1,6 @@
 import pytest
-from drzewa_filogenetyczne import parsuj_drzewo
+from function.parsuj_drzewo import parsuj_drzewo
+
 
 @pytest.mark.parametrize("napis",[
     "(a,,b)","a,b);",

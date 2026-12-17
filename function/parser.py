@@ -1,4 +1,4 @@
-from wezel import Wezel
+from models.wezel import Wezel
 
 def parser(napis,indeks):
     """
