@@ -4,6 +4,7 @@ from function.Zmiana_etykiet import Zmiana_etykiet
 from function.rysuj_do_pliku import rysuj_drzewo_do_pliku
 from function.parsuj_biopython import parsuj_biopython
 from function.konwertuj import konwertuj
+from function.rysuj_drzewo import rysuj_drzewo
 
 
 def wczytaj_zrodlo(args: argparse.Namespace):
@@ -103,11 +104,13 @@ def wczytywanie():
 
     # Opcjonalna zmiana etykiet
     if args.o is not None and args.n is not None:
-        Zmiana_etykiet(wczytane_dane, args.o, args.n)
+        wczytane_dane = Zmiana_etykiet(wczytane_dane, args.o, args.n)
+
+    if args.output is None:
+        rysuj_drzewo(wczytane_dane)
 
     if args.output is not None:
         try:
-            print(args.output)
             drzewo = parsuj_biopython(wczytane_dane)
             wynik = konwertuj(drzewo.root)
             rysuj_drzewo_do_pliku(wynik, args.output)
@@ -116,6 +119,7 @@ def wczytywanie():
                 f"Nie udało się zapisać wizualizacji do pliku '{args.output}': {exc}"
             ) from exc
 
+    print(wczytane_dane)
     return wczytane_dane
 
 
