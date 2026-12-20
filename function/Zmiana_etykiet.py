@@ -1,7 +1,6 @@
 from io import StringIO
 from Bio import Phylo
 from function.parsuj_biopython import parsuj_biopython
-from function.konwertuj import konwertuj
 
 def Zmiana_etykiet(dane, stara_etykieta, nowa_etykieta):
     """

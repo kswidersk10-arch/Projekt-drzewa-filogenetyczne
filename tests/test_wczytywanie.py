@@ -1,6 +1,6 @@
 from pathlib import Path
 import pytest
-from drzewa_filogenetyczne import wczytywanie
+from function.wczytywanie import wczytywanie
 
 def test_wczytuwanie_pliku_tekstowego_zwraca_przycieta_tresc(monkeypatch, tmp_path: Path):
     plik = tmp_path / "drzewo.txt"

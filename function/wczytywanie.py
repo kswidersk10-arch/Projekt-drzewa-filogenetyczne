@@ -1,9 +1,8 @@
 import argparse
 from pathlib import Path
 from function.Zmiana_etykiet import Zmiana_etykiet
+from function.parsuj_drzewo import parsuj_drzewo
 from function.rysuj_do_pliku import rysuj_drzewo_do_pliku
-from function.parsuj_biopython import parsuj_biopython
-from function.konwertuj import konwertuj
 from function.rysuj_drzewo import rysuj_drzewo
 
 
@@ -111,9 +110,8 @@ def wczytywanie():
 
     if args.output is not None:
         try:
-            drzewo = parsuj_biopython(wczytane_dane)
-            wynik = konwertuj(drzewo.root)
-            rysuj_drzewo_do_pliku(wynik, args.output)
+            drzewo = parsuj_drzewo(wczytane_dane)
+            rysuj_drzewo_do_pliku(drzewo, args.output)
         except OSError as exc:
             raise RuntimeError(
                 f"Nie udało się zapisać wizualizacji do pliku '{args.output}': {exc}"

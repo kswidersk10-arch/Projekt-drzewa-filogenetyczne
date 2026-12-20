@@ -1,5 +1,5 @@
 import pytest
-from drzewa_filogenetyczne import parsuj_biopython
+from function.parsuj_biopython import parsuj_biopython
 
 @pytest.mark.parametrize("napis, liczba_dzieci", [
     ("(a,b);", 2),
