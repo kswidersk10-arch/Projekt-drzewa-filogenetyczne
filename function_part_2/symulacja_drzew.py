@@ -1,11 +1,11 @@
 from pathlib import Path
 
-SPECIES_IDS = sorted(p.stem for p in Path("species_trees").glob("*.txt"))
+SPECIES_IDS = sorted(p.stem for p in Path("function_part_2/species_trees").glob("*.txt"))
 
 #adres do simpy ( trzeba zmienić dla użytkownika )
-SIMPHY = "/home/andrzej-wr-blewski/bin/SimPhy/bin/simphy"
+SIMPHY = "/home/karola/bin/SimpPhy/SimPhy_1.0.2/bin/simphy_lnx64"
 
-#Przykładowe odalenie:
+#Przykładowe odpalenie:
 #snakemake -s symulacja_drzew.py --cores 2
 
 """
@@ -42,7 +42,7 @@ rule all:
 
 rule simphy_mala:
     input:
-        tree="species_trees/{species}.txt",
+        tree="function_part_2/species_trees/{species}.txt",
     output:
         done="sim/{species}_mala/.done",
     params:
@@ -52,14 +52,14 @@ rule simphy_mala:
         mkdir -p "$(dirname "{params.prefix}")"
         TREE=$(tr -d '\r\n' < "{input.tree}")
         {SIMPHY} -S "$TREE" -RL f:10 -SP f:1000 \
-            -SU f:1e-8 -LB f:1e-6 -CS 123 -o "{params.prefix}"
+            -SU f:1e-8 -LB f:1e-6 -CS 123 -O "{params.prefix}"
         touch "{output.done}"
         """
 
 
 rule simphy_duza:
     input:
-        tree="species_trees/{species}.txt",
+        tree="function_part_2/species_trees/{species}.txt",
     output:
         done="sim/{species}_duza/.done",
     params:
@@ -69,6 +69,6 @@ rule simphy_duza:
         mkdir -p "$(dirname "{params.prefix}")"
         TREE=$(tr -d '\r\n' < "{input.tree}")
         {SIMPHY} -S "$TREE" -RL f:10 -SP f:1000 \
-            -SU f:1e-6 -LB f:1e-5 -CS 123 -o "{params.prefix}"
+            -SU f:1e-6 -LB f:1e-5 -CS 123 -O "{params.prefix}"
         touch "{output.done}"
         """
